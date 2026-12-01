@@ -90,7 +90,7 @@ class HyperliquidPriceSource(
         from: LocalDate,
     ): List<DailyBar> {
         val today = clock.instant().atZone(MarketClock.NEW_YORK).toLocalDate()
-        return candles(symbol, "1d", from.atStartOfDay(ZoneOffset.UTC).toInstant(), clock.instant())
+        return candles(symbol, "1d", Duration.ofDays(1), from.atStartOfDay(ZoneOffset.UTC).toInstant(), clock.instant())
             .map { it to it.start.atZone(ZoneOffset.UTC).toLocalDate() }
             .filter { (_, date) -> date.isBefore(today) && MarketClock.isTradingDay(date) }
             .map { (c, date) -> DailyBar(date, c.open, c.high, c.low, c.close, c.volume) }
@@ -113,7 +113,7 @@ class HyperliquidPriceSource(
         from: Instant,
         to: Instant,
     ): List<IntradayBar> =
-        candles(symbol, "${minutes}m", from, to)
+        candles(symbol, "${minutes}m", Duration.ofMinutes(minutes.toLong()), from, to)
             .filter { !it.start.isBefore(from) && it.start.isBefore(to) }
             .map { IntradayBar(it.start, it.open, it.high, it.low, it.close, it.volume) }
 
@@ -121,10 +121,11 @@ class HyperliquidPriceSource(
         HyperliquidParser.assetMarks(post(mapOf("type" to "metaAndAssetCtxs", "dex" to properties.dex)))[coin]
             ?: throw IllegalStateException("참고시세에 $coin 가격이 없습니다")
 
-    /** 요청 한 번에 최대 5000개라 넘으면 앞에서부터 이어 받는다. */
+    /** 요청 한 번에 최대 5000개라 넘으면 앞에서부터 이어 받는다. 분할 전 봉은 지금 기준으로 바꿔 돌려준다. */
     private fun candles(
         symbol: String,
         interval: String,
+        length: Duration,
         from: Instant,
         to: Instant,
     ): List<HyperliquidCandle> {
@@ -137,7 +138,7 @@ class HyperliquidPriceSource(
             if (page.size < CANDLES_PER_REQUEST) break
             start = page.last().start.toEpochMilli() + 1
         }
-        return result
+        return result.map { HyperliquidSplits.adjust(symbol, it, length) }
     }
 
     private fun post(body: Map<String, Any>): JsonNode =

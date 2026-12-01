@@ -562,12 +562,15 @@ public void error(int id, long errorTime, int errorCode, String errorMsg, String
 | 과거 범위 | 상장일부터. 실측: `xyz:NVDA` 2025-11-12, `xyz:SNDK` 2026-01-12, `xyz:SKHY` 2026-07-09, `xyz:SOXL` 2026-08-06 | 실측 |
 | 5m 봉 | 같은 형식, 24시간 이어짐(정규장 밖도 있음) | 실측 |
 | 1m·15m·30m 봉 | 같은 형식으로 온다(`interval`=`1m`/`15m`/`30m`). 봉 시작은 정각 기준(30m는 :00·:30이라 09:30에 맞음) | 실측 2026-11-25 |
+| 액면분할 | 봉이 분할 조정되어 있지 **않다**. SNDK 8대1 분할(미국 동부 2026-11-20 장 시작부터): 옛 가격 753.69 → 새 가격 92.583. 새 가격은 **2026-11-20 01:05 UTC**부터이고, 그날 일봉과 01:00 시작 15·30분봉은 이미 새 가격, 01:00 시작 5분봉은 옛 가격(거래량 0) | 비율·날짜는 GPT 답변(SEC 공시 [H5] 링크 제시, 2026-12-02), 전환 시각·봉은 실측 2026-12-02 |
+| 액면분할 처리 | `HyperliquidSplits`가 전환 시각까지 끝난 봉의 가격을 비율로 나누고 거래량에 곱한다. 새 분할은 직접 추가한다 | |
 | 코드가 쓰는 것 | 일봉: 미국 거래일만 남겨 `DailyBar`로(종가 = UTC 자정 = 뉴욕 19~20시 가격). 5분봉: 정규장 시간만 남겨 차트에. 전일 종가 = 전 거래일 마지막 5분봉(15:55 시작) 종가 = 16:00 ET 가격. 장 밖 표시용 "정규장 마감가"도 같은 방식(정규장이 끝난 가장 최근 거래일의 마지막 5분봉 종가, 2026-11-25). 거래일별로 한 번 받아 기억하되, 마감 1분 안에는 마지막 봉이 덜 찼을 수 있어 기억하지 않는다. 상단 봉 차트(2026-11-25): 분봉은 `1m`/`5m`/`15m`/`30m`를 최근 5000개 범위로 한 번 받아 정규장만 남기고(60분봉은 30m 두 개를 09:30부터 합침), 일·주·월·년봉은 위 일봉을 묶고 오늘 봉은 오늘 정규장 5분봉으로 만든다 | |
 
 - [H1] https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/websocket/subscriptions
 - [H2] https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/info-endpoint
 - [H3] https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/info-endpoint/perpetuals
 - [H4] https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/rate-limits-and-user-limits
+- [H5] https://www.sec.gov/Archives/edgar/data/2023554/000162828026075127/sndk-20261119.htm
 
 ## 6. 경제지표 발표 결과 (2026-11-26)
 
