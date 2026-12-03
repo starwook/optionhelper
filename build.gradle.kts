@@ -43,3 +43,12 @@ tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach 
 tasks.withType<Test> {
     useJUnitPlatform()
 }
+
+// 배포 스크립트(deploy/deploy.sh)가 고정 이름으로 찾는다
+tasks.bootJar {
+    archiveFileName = "app.jar"
+}
+
+tasks.jar {
+    enabled = false
+}
