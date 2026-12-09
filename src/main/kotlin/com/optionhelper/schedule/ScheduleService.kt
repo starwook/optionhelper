@@ -2,6 +2,7 @@ package com.optionhelper.schedule
 
 import com.optionhelper.earnings.EarningsEvent
 import com.optionhelper.earnings.EarningsService
+import com.optionhelper.filing.FilingEventService
 import com.optionhelper.macro.FlashResult
 import com.optionhelper.macro.MacroActualService
 import com.optionhelper.macro.MacroActuals
@@ -31,6 +32,7 @@ class ScheduleService(
     private val macroActuals: MacroActualService,
     private val macroFlash: MacroFlashService,
     private val earnings: EarningsService,
+    private val filingEvents: FilingEventService,
     private val dailyBars: DailyBarService,
     private val marketData: MarketDataSource,
     private val clock: Clock,
@@ -89,6 +91,8 @@ class ScheduleService(
                 },
             earnings = earningsEvents,
             earningsSource = earnings.sourceName,
+            companyEvents =
+                filingEvents.upcoming(from).map { ScheduleCompanyEventView(it.symbol, it.date, it.title, it.form, it.sourceUrl) },
             spxVolatility = spxVolatility,
             spxVolatilityLevel = spxVolatility.lastOrNull()?.let { VolatilityLevel.of(it.hv20).label },
             volatilityBoundaries = VolatilityLevel.BOUNDARIES,

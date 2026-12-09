@@ -19,6 +19,8 @@ data class ScheduleResponse(
     val fastPoll: Boolean,
     val earnings: List<ScheduleEarningsView>,
     val earningsSource: String,
+    // 공시에서 찾은 관심 종목 예정 이벤트(자사주 매입 재개, 보고서 연장 기한 등)
+    val companyEvents: List<ScheduleCompanyEventView>,
     val nasdaq: NasdaqSeasonality,
     // S&P500 20일 실현변동성 추이(우리 계산, VIX 아님). 일봉을 못 받으면 빈 목록
     val spxVolatility: List<VolatilityPoint>,
@@ -44,6 +46,9 @@ data class ScheduleMacroView(
 
 // date는 한국 날짜. timeKst는 장 시작 전 발표면 "이 시각 전", 장 마감 후면 "이 시각 후"의 기준 시각, 시점 미상이면 null
 data class ScheduleEarningsView(val symbol: String, val date: LocalDate, val timing: String, val timeKst: String?)
+
+// date는 미국 날짜(공시에 시각이 없다). title은 한국어 한 줄, sourceUrl은 공시 원문
+data class ScheduleCompanyEventView(val symbol: String, val date: LocalDate, val title: String, val form: String, val sourceUrl: String)
 
 data class NasdaqSeasonality(val symbol: String, val label: String, val months: List<MonthStats>, val currentMonth: Int)
 

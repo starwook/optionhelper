@@ -35,6 +35,7 @@
   .chip { display: block; margin-top: 4px; padding: 2px 6px; border-radius: 6px; font-size: 12px; line-height: 1.4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .chip.macro { background: var(--event-bg); color: var(--event); }
   .chip.earn { background: var(--call-bg); color: var(--call); }
+  .chip.company { border: 1px solid var(--line); color: var(--text); }
   .chip.flash { outline: 1px dashed var(--event); }
   .chip[data-macro] { cursor: pointer; }
   /* 경제지표 결과 카드(칩을 누르면 달력 아래에) */
@@ -59,6 +60,11 @@
     .cal > div { min-height: 64px; padding: 3px; }
     .chip { font-size: 10px; padding: 1px 3px; white-space: normal; }
   }
+  /* ── 종목 소식: 급변·최근 공시 ── */
+  .news td { vertical-align: top; white-space: normal; text-align: left; }
+  .news .filing { display: block; }
+  .news .filing + .filing { margin-top: 4px; }
+  .badge.surge { margin-left: 6px; background: var(--event-bg); color: var(--event); }
   .heat td { text-align: center; font-size: 14px; }
   .vol-chart { height: 220px; }
   #spxVolNow { margin-left: 6px; font-size: 20px; color: var(--event); font-variant-numeric: tabular-nums; }
@@ -80,6 +86,11 @@
   <!-- 일정 화면: 종목과 상관없이 경제지표 + 관심 종목 실적을 한 달력에, 아래에 나스닥 월별 수익률 -->
   <section class="stack" id="page-schedule">
     <div class="panel">
+      <h2>종목 소식 <small class="faint">급변<span class="term-help" data-term="surge" tabindex="0">?</span> · 최근 공시<span class="term-help" data-term="secFiling" tabindex="0">?</span></small></h2>
+      <div class="scroll" id="stockNews"><div class="empty">불러오는 중…</div></div>
+      <p class="vol-note" id="newsLinks"></p>
+    </div>
+    <div class="panel">
       <div class="cal-head">
         <h2 id="calTitle">일정</h2>
         <button data-cal="-1" aria-label="이전 달">◀</button>
@@ -87,7 +98,7 @@
         <button data-cal="1" aria-label="다음 달">▶</button>
       </div>
       <div class="cal" id="cal"><div class="empty">불러오는 중…</div></div>
-      <p class="cal-legend"><span class="chip macro" style="display:inline">노랑</span> 경제지표 · <span class="chip earn" style="display:inline">파랑</span> 관심 종목 실적발표. 날짜·시각은 모두 한국 시간. 지난 경제지표 칸에는 발표 결과를 같이 적습니다. 발표 직후에는 AI가 웹 검색으로 뽑은 <b>⚡속보</b>(점선, 공식 확인 전)를 먼저 보여 주고, 공식 값이 들어오면 바꿉니다. ▲▼는 예상 대비 상회·하회. 칸을 누르면 자세히 보입니다.</p>
+      <p class="cal-legend"><span class="chip macro" style="display:inline">노랑</span> 경제지표 · <span class="chip earn" style="display:inline">파랑</span> 관심 종목 실적발표 · <span class="chip company" style="display:inline">테두리</span> 공시에 적힌 종목 예정 일정(AI 요약, 미국 날짜, 누르면 공시 원문). 날짜·시각은 모두 한국 시간. 지난 경제지표 칸에는 발표 결과를 같이 적습니다. 발표 직후에는 AI가 웹 검색으로 뽑은 <b>⚡속보</b>(점선, 공식 확인 전)를 먼저 보여 주고, 공식 값이 들어오면 바꿉니다. ▲▼는 예상 대비 상회·하회. 칸을 누르면 자세히 보입니다.</p>
       <div class="cal-detail" id="calDetail" hidden></div>
       <p class="error" id="scheduleWarn" hidden></p>
     </div>
@@ -110,6 +121,7 @@
 // ── 상태 ──
 const SCHEDULE_POLL_MS = 300000; // 일정은 거의 안 바뀌어 5분마다
 const SCHEDULE_FAST_POLL_MS = 30000;
+const STOCK_NEWS_POLL_MS = 60000; // 급변은 시세로 계산해 1분마다
 const state = { schedule: null, calMonth: null, footer: {} };
 
 // ── 포맷 ──
@@ -152,6 +164,36 @@ function renderSchedulePage() {
   const flashNote = s.flashModel ? ` ⚡속보와 예상치는 AI(Claude)가 웹 검색으로 뽑은 값(예상치는 언론 보도 기준)으로, 공식 확인 전이며 틀릴 수 있습니다.` : '';
   state.footer.schedule = `실적 일정은 ${s.earningsSource}, 경제지표 일정은 수동 입력(${s.macroCoversUntil ?? '–'}까지).${actualNote}${flashNote} 월별 수익률은 해외 가상자산 거래소의 나스닥100 추종 무기한 선물 일봉(참고시세) 기준. 조회 전용이며 투자 조언이 아닙니다.`;
   paintFooter();
+}
+
+// ── 종목 소식: 급변했거나 최근 공시가 있는 관심 종목만 ──
+const kstTime = (iso) => new Date(iso).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
+
+async function loadStockNews() {
+  try {
+    const res = await fetch('/api/stock-news');
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || '서버 오류 ' + res.status);
+    renderStockNews(data);
+  } catch (e) {
+    $('stockNews').innerHTML = `<p class="error">종목 소식을 못 받았습니다: ${esc(e.message)}</p>`;
+  }
+}
+
+function renderStockNews(d) {
+  state.footer.news = ` 공시는 ${d.filingSource}(SEC EDGAR) 공개 자료.`;
+  $('newsLinks').innerHTML = '종목별 뉴스·일정 모아보기(Finviz): ' + d.newsLinks.map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.symbol)}</a>`).join(' · ');
+  paintFooter();
+  if (!d.rows.length) {
+    $('stockNews').innerHTML = `<p class="muted">최근 ${d.filingDays}일 공시도, 오늘 급변한 종목도 없습니다.</p>`;
+    return;
+  }
+  const move = (r) => (r.changePct == null ? '–'
+    : `<span class="${r.changePct >= 0 ? 'up' : 'down'}">${signed(r.changePct)}</span> <small class="faint">예상폭 ${r.moveRatio.toFixed(1)}배</small>${r.surge ? '<span class="badge surge">급변</span>' : ''}`);
+  const filings = (r) => r.filings.map((f) =>
+    `<a class="filing" href="${esc(f.url)}" target="_blank" rel="noopener">${kstTime(f.acceptedAt)} ${esc(f.formLabel)}${f.items.length ? ' · ' + esc(f.items.join(', ')) : ''} ↗</a>`).join('') || '<span class="faint">–</span>';
+  $('stockNews').innerHTML = `<table class="news"><thead><tr><th class="left">종목</th><th class="left">전일 대비</th><th class="left">최근 ${d.filingDays}일 공시(한국 시간)</th><th class="left">뉴스</th></tr></thead><tbody>
+    ${d.rows.map((r) => `<tr><td><b>${esc(r.symbol)}</b></td><td>${move(r)}</td><td>${filings(r)}</td><td><a href="${esc(r.newsUrl)}" target="_blank" rel="noopener">보기 ↗</a></td></tr>`).join('')}</tbody></table>`;
 }
 
 // S&P500 변동성 차트(Lightweight Charts, 맨 위 주가 차트와 같은 라이브러리). 테마가 바뀌면 다시 만든다.
@@ -199,6 +241,7 @@ function renderCalendar(s) {
     const result = head ? `<small>${flash ? '⚡' : ''}${esc(head.actualText)} ${VERDICT_ARROW[head.verdict] || ''}</small>` : x.status === 'WAITING' ? '<small>결과 확인 중…</small>' : '';
     add(x.date, `<span class="chip macro${flash ? ' flash' : ''}" data-macro="${i}" title="${esc(x.label)} ${esc(x.timeKst)} KST">${MACRO_SHORT[x.type] || esc(x.label)} ${esc(x.timeKst)}${result}</span>`);
   });
+  s.companyEvents.forEach((x) => add(x.date, `<a class="chip company" href="${esc(x.sourceUrl)}" target="_blank" rel="noopener" title="${esc(x.symbol)} ${esc(x.title)} (공시 ${esc(x.form)}, 미국 날짜)">${esc(x.symbol)}<small>${esc(x.title)}</small></a>`));
   s.earnings.forEach((x) => add(x.date, `<span class="chip earn" title="${esc(x.symbol)} 실적발표 · ${earningsWhen(x)}">${esc(x.symbol)} 실적<small>${earningsWhen(x)}</small></span>`));
 
   const first = new Date(y, m - 1, 1);
@@ -263,7 +306,7 @@ function renderSeason(stats, currentMonth) {
     ${years.map((y) => `<tr><td class="left faint">${y}</td>${months.map((m) => cell(byMonth[m]?.byYear[y], m)).join('')}</tr>`).join('')}</tbody>`;
 }
 
-function paintFooter() { $('footer').textContent = state.footer.schedule || ''; }
+function paintFooter() { $('footer').textContent = (state.footer.schedule || '') + (state.footer.news || ''); }
 
 // ── 시작 ──
 async function init() {
@@ -275,6 +318,8 @@ async function init() {
   document.querySelector('.cal-head').addEventListener('click', (e) => { const b = e.target.closest('button[data-cal]'); if (b) moveCalendar(Number(b.dataset.cal)); });
   loadSchedule();
   setInterval(loadSchedule, SCHEDULE_POLL_MS);
+  loadStockNews();
+  setInterval(loadStockNews, STOCK_NEWS_POLL_MS);
   // 발표 직전·직후에는 속보가 바로 뜨게 30초마다
   setInterval(() => { if (state.schedule?.fastPoll) loadSchedule(); }, SCHEDULE_FAST_POLL_MS);
 }
