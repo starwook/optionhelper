@@ -30,6 +30,7 @@ class ScheduleApiTest {
         // 한국 시간 기준: 미국 2026-12-09 14:00 FOMC는 12/10 04:00 칸
         val fomc = s["macro"].first { it["type"].asText() == "FOMC" && it["date"].asText() == "2026-12-10" }
         assertThat(fomc["timeKst"].asText()).isEqualTo("04:00")
+        assertThat(fomc["officialUrl"].asText()).isEqualTo("https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm")
         // 장 마감 후 실적은 기준 시각(한국 아침)이 있다
         assertThat(
             s["earnings"].filter {
@@ -49,7 +50,5 @@ class ScheduleApiTest {
         assertThat(symbols).doesNotContain("SOXL")
         assertThat(s["nasdaq"]["symbol"].asText()).isEqualTo("XYZ100")
         assertThat(s["nasdaq"]["months"].size()).isEqualTo(12)
-        assertThat(s["spxVolatility"].size()).isGreaterThan(0)
-        assertThat(s["spxVolatility"].last()["hv20"].asDouble()).isGreaterThan(0.0)
     }
 }

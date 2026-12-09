@@ -6,13 +6,17 @@ import java.time.LocalTime
 import java.time.ZonedDateTime
 import java.time.temporal.ChronoUnit
 
-/** 시장 전체에 영향을 주는 미국 경제지표. 발표 시각은 미국 동부 기준. */
-enum class MacroEventType(val label: String, val releaseTimeEt: LocalTime) {
-    FOMC("FOMC 금리 결정", LocalTime.of(14, 0)),
-    CPI("CPI(소비자물가)", LocalTime.of(8, 30)),
-    PPI("PPI(생산자물가)", LocalTime.of(8, 30)),
-    NFP("고용보고서", LocalTime.of(8, 30)),
-    PCE("PCE(개인소비지출)", LocalTime.of(8, 30)),
+/**
+ * 시장 전체에 영향을 주는 미국 경제지표. 발표 시각은 미국 동부 기준.
+ * officialUrl은 발표 기관의 공식 페이지(화면에서 링크로만 연다). FOMC는 회의별 성명·점도표(경제전망) 링크가 모인 일정 페이지,
+ * BLS 지표는 최신 보도자료 본문, PCE는 BEA 지표 페이지.
+ */
+enum class MacroEventType(val label: String, val releaseTimeEt: LocalTime, val officialUrl: String) {
+    FOMC("FOMC 금리 결정", LocalTime.of(14, 0), "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"),
+    CPI("CPI(소비자물가)", LocalTime.of(8, 30), "https://www.bls.gov/news.release/cpi.nr0.htm"),
+    PPI("PPI(생산자물가)", LocalTime.of(8, 30), "https://www.bls.gov/news.release/ppi.nr0.htm"),
+    NFP("고용보고서", LocalTime.of(8, 30), "https://www.bls.gov/news.release/empsit.nr0.htm"),
+    PCE("PCE(개인소비지출)", LocalTime.of(8, 30), "https://www.bea.gov/data/personal-consumption-expenditures-price-index"),
 }
 
 data class MacroEvent(val type: MacroEventType, val date: LocalDate) {
