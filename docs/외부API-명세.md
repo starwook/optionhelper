@@ -643,7 +643,7 @@ public void error(int id, long errorTime, int errorCode, String errorMsg, String
 |---|---|---|
 | 키 | 없음 | 공식·실측 |
 | 요청 제한 | 기계 수와 상관없이 합계 **초당 10회** 이하. 넘으면 IP 차단 가능 | 공식 |
-| User-Agent | 반드시 선언. 형식 예 "Sample Company Name AdminContact@<sample company domain>.com"(이름 + 관리자 연락 이메일) | 공식 |
+| User-Agent | 반드시 선언. 형식 예 "Sample Company Name AdminContact@<sample company domain>.com"(이름 + 관리자 연락 이메일). **실측(2026-12-10)**: `data.sec.gov`는 이름만 넣어도 200, `www.sec.gov` 공시 원문은 이메일이 없으면 403·있으면 200 | 공식·실측 |
 | 재배포 | 공공 정보, 허가 없이 복사·재배포 가능. SEC 출처 표기 요청. SEC 로고·상표 사용 금지 | 공식 |
 | 캐시 헤더 | 응답에 `Cache-Control`·`Last-Modified` 없음(`date`만) | 실측 |
 
