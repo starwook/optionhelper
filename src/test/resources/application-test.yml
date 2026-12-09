@@ -16,6 +16,9 @@ optionhelper:
   macro-actuals:
     source: fake
     background-refresh: false
+  filing:
+    source: fake
+    background-refresh: false
   macro-flash:
     enabled: false
   claude:

@@ -635,3 +635,35 @@ public void error(int id, long errorTime, int errorCode, String errorMsg, String
 - 속보는 발표 5·15·40분 뒤 최대 3번, 웹 검색은 1회 최대 2번. 모든 호출은 `claude_call`(목적·모델·검색 수·토큰)에 먼저 기록하고 월 10회를 넘으면 부르지 않는다.
 - 같은 호출에서 언론 보도 기준 예상치(`expected_*`)와 그 기사 주소도 받는다. 11/25 PCE 실측: 실제 +0.3%·근원 +0.3%, 예상 +0.3%·+0.3%, 예상치 출처 tradingeconomics.com 기사.
 - 첫 속보 구현(요약·상세 문장 저장)의 `macro_flash` 테이블은 쓰지 않는다(로컬 DB에 1줄 남아 있음). 지금은 숫자만 저장하는 `macro_flash_result`.
+
+## 8. SEC EDGAR 공시 (`filing`, 2026-12-10)
+
+### 8-1. 공통 — 공식 [https://www.sec.gov/search-filings/edgar-search-assistance/accessing-edgar-data], [https://www.sec.gov/privacy]
+| 항목 | 내용 | 확인 |
+|---|---|---|
+| 키 | 없음 | 공식·실측 |
+| 요청 제한 | 기계 수와 상관없이 합계 **초당 10회** 이하. 넘으면 IP 차단 가능 | 공식 |
+| User-Agent | 반드시 선언. 형식 예 "Sample Company Name AdminContact@<sample company domain>.com"(이름 + 관리자 연락 이메일) | 공식 |
+| 재배포 | 공공 정보, 허가 없이 복사·재배포 가능. SEC 출처 표기 요청. SEC 로고·상표 사용 금지 | 공식 |
+| 캐시 헤더 | 응답에 `Cache-Control`·`Last-Modified` 없음(`date`만) | 실측 |
+
+### 8-2. 티커 → CIK `GET https://www.sec.gov/files/company_tickers.json`
+- 응답 `{"0": {"cik_str": 1045810, "ticker": "NVDA", "title": "NVIDIA CORP"}, ...}` (실측)
+- 관심 종목 CIK(실측 2026-12-10): NVDA 1045810, AMD 2488, AVGO 1730168, TSM 1046179, MU 723125, INTC 50863, QCOM 804328, ARM 1973239, SNDK 2023554, SKHY 2120882. SOXL(ETF)은 대상 아님. 바뀔 일이 거의 없어 코드에 상수로 둔다.
+
+### 8-3. 회사별 최근 공시 `GET https://data.sec.gov/submissions/CIK{10자리 0채움}.json` (실측)
+- `filings.recent`는 열 단위 배열(같은 인덱스가 한 공시): `accessionNumber`, `filingDate`(YYYY-MM-DD), `acceptanceDateTime`(ISO, UTC `Z`), `form`, `items`(8-K 항목 번호 쉼표 구분, 예 `"2.02,9.01"`, 없으면 빈 문자열), `primaryDocument`, `primaryDocDescription` 등. 최신순.
+- 공시 원문 주소: `https://www.sec.gov/Archives/edgar/data/{CIK 숫자}/{accessionNumber에서 '-' 뺀 값}/{primaryDocument}`
+- 실측 예: NVDA `NT 10-Q` 2026-12-04T21:45:13Z `q3fy27nt10-q.htm`, `8-K` 2026-11-17 items `2.02,9.01`(실적). SK하이닉스 `6-K`.
+- 반영 지연(접수 → 이 JSON에 나타나기까지): 공식 문서에 없음, 미실측.
+
+**코드가 쓰는 것**: `form`, `acceptanceDateTime`, `items`, `accessionNumber`, `primaryDocument`. 다루는 양식: 8-K, 8-K/A, 6-K, NT 10-Q, NT 10-K, 10-Q, 10-K, 20-F (지분 공시 Form 3·4·144, 주총 서류 등은 뺀다).
+
+### 8-4. 공시 원문 `GET https://www.sec.gov/Archives/edgar/data/{CIK}/{접수번호 '-' 뺀 값}/{primaryDocument}` (실측)
+- HTML 그대로 온다. MU 10-K(2026-10-09) 약 39만 자(태그 제거 후), "from December 9, 2026"(자사주 매입 재개) 문장이 본문·주석에 4번 되풀이된다.
+- 같은 User-Agent 규칙. 앱은 공시마다 한 번만 받는다.
+- 전문 검색 `GET https://efts.sec.gov/LATEST/search-index?q=..&ciks=..&startdt=..&enddt=..`도 키 없이 응답한다(조사용으로만 썼고 코드는 쓰지 않음, 실측).
+
+### 8-5. Claude로 예정 이벤트 고르기 (`filing/FilingEvents`, 2026-12-10)
+- 웹 검색 없이 `ClaudeClient.ask`. 입력은 날짜가 든 문장 최대 15개(수천 토큰), 답은 `{"events":[{"date","title"}]}`. 문장에 없던 날짜·빈 제목은 버린다.
+- 월 상한은 웹 검색 호출(10회)과 따로 `optionhelper.claude.monthly-text-call-limit`(40회). 실제 답 품질은 미실측.

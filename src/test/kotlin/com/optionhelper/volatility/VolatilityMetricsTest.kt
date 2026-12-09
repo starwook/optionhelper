@@ -21,6 +21,9 @@ class VolatilityMetricsTest {
         val r = RealizedVsExpected.of(previousClose = 150.0, current = 147.0, expectedPct = 0.04)
         assertThat(r.realizedPct).isCloseTo(-0.02, within(1e-9))
         assertThat(r.ratio).isCloseTo(0.5, within(1e-9))
+        assertThat(r.surge).isFalse()
+        // 하루 예상 4%의 2배 넘게(−9%) 움직이면 급변
+        assertThat(RealizedVsExpected.of(previousClose = 100.0, current = 91.0, expectedPct = 0.04).surge).isTrue()
     }
 
     @Test

@@ -33,7 +33,13 @@ data class RealizedVsExpected(
     val expectedPct: Double,
     val ratio: Double,
 ) {
+    /** 하루 예상 변동폭의 [SURGE_RATIO]배 이상 움직였으면 급변(돌발 소식이 있었을 가능성이 크다). */
+    val surge: Boolean get() = ratio >= SURGE_RATIO
+
     companion object {
+        // 임시값(docs/기획서.md 미결 사항)
+        const val SURGE_RATIO = 2.0
+
         fun of(
             previousClose: Double,
             current: Double,
