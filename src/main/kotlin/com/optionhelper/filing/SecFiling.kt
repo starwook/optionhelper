@@ -13,7 +13,7 @@ data class SecFiling(
     val acceptedAt: Instant,
     val url: String,
     // SEC 접수 번호(공시마다 하나). 본문을 이미 읽었는지 기록하는 키
-    val accession: String = url,
+    val accession: String,
 )
 
 /**
@@ -92,6 +92,7 @@ object SecFilings {
                     "-",
                     "",
                 )}/${recent.path("primaryDocument")[i].asText()}",
+                accession = accession,
             )
         }.sortedByDescending { it.acceptedAt }
     }
