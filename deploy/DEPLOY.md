@@ -4,7 +4,7 @@
 
 ## 구조
 - 서버: `/opt/optionhelper` — `app.jar`, `Dockerfile`, `docker-compose.yml`, `remote-deploy.sh` (배포 때마다 올라감) + `.env`, `application-local.yml` (서버에만 있음)
-- 컨테이너 **`optionhelper`**, 포트 **8082** (호스트 8082 → 컨테이너 8080). 주소 `http://<서버 IP>:8082`
+- 컨테이너 **`optionhelper`**, 포트 **8082** (호스트 8082 → 컨테이너 8082, 로컬 실행도 8082). 주소 `http://<서버 IP>:8082`
   - 서버 포트 사용: 8080 quantlog, 8081 quantlog 게이트웨이(컴포즈 내부), 8085 pomodoro
 - DB: 서버 호스트 MySQL의 `optionhelper` DB, 유저 `admin`. 컨테이너에서 `host.docker.internal:3306`. 테이블은 JPA `ddl-auto: update`로 생긴다
 - 배포 방식 두 가지 모두 `deploy/deploy.sh`를 쓴다

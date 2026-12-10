@@ -13,7 +13,7 @@
 2. `src/main/resources/application-local.yml.example`을 `application-local.yml`로 복사해 DB 계정과 키를 채운다(git에 올라가지 않는다).
    - 시세는 키가 필요 없다(Hyperliquid 공개 API, 기본값). 네트워크 없이 보려면 `optionhelper.market-data.source: fake`.
    - 예전 설정 `source: alpaca`가 남아 있으면 앱이 뜨지 않는다. 그 줄을 지우거나 `hyperliquid`로 바꾼다.
-3. IntelliJ에서 `OptionHelperApplication`을 실행하고 http://localhost:8080 을 연다(첫 화면은 실시간 모의투자).
+3. IntelliJ에서 `OptionHelperApplication`을 실행하고 http://localhost:8082 을 연다(첫 화면은 실시간 모의투자).
 
 테스트: `./gradlew test ktlintCheck`
 
