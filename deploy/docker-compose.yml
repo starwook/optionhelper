@@ -5,11 +5,13 @@ services:
     container_name: optionhelper
     restart: unless-stopped
     ports:
-      - "8082:8080"
+      - "8082:8082"
     # DB 접속 정보(SPRING_DATASOURCE_*). 서버에만 있는 파일 — 저장소에 없다.
     env_file: .env
     environment:
       TZ: Asia/Seoul
+      # 로컬과 같은 포트(전역 지침: 서버 포트 = 로컬 포트)
+      SERVER_PORT: "8082"
       SPRING_PROFILES_ACTIVE: local
       JAVA_OPTS: "-XX:MaxRAMPercentage=10"
     # 호스트에 설치된 MySQL 접속용 (iptables가 172.16.0.0/12 → 3306 만 허용한다)

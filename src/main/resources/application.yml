@@ -16,7 +16,7 @@ spring:
       write-dates-as-timestamps: false
 
 server:
-  port: 8080
+  port: 8082
 
 optionhelper:
   market-data:
