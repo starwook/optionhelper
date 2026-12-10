@@ -60,12 +60,11 @@
     .cal > div { min-height: 64px; padding: 3px; }
     .chip { font-size: 10px; padding: 1px 3px; white-space: normal; }
   }
-  /* ── 종목 소식: 급변·최근 공시 ── */
+  /* ── 종목 소식: 최근 공시 ── */
   .news td { vertical-align: top; white-space: normal; text-align: left; }
   .news .filing { display: block; }
   .news .filing + .filing { margin-top: 4px; }
   .news-links { margin: 8px 0 0; font-size: 12px; color: var(--faint); }
-  .badge.surge { margin-left: 6px; background: var(--event-bg); color: var(--event); }
   .heat td { text-align: center; font-size: 14px; }
   .market-links { display: flex; flex-wrap: wrap; gap: 16px; }
   .heat td.now, .heat th.now { box-shadow: inset 0 0 0 2px var(--text); }
@@ -84,7 +83,7 @@
   <!-- 일정 화면: 종목과 상관없이 경제지표 + 관심 종목 실적을 한 달력에, 아래에 시장 심리 링크(VIX·CNN)와 나스닥 월별 수익률 -->
   <section class="stack" id="page-schedule">
     <div class="panel">
-      <h2>종목 소식 <small class="faint">급변<span class="term-help" data-term="surge" tabindex="0">?</span> · 최근 공시<span class="term-help" data-term="secFiling" tabindex="0">?</span></small></h2>
+      <h2>종목 소식 <small class="faint">최근 공시<span class="term-help" data-term="secFiling" tabindex="0">?</span></small></h2>
       <div class="scroll" id="stockNews"><div class="empty">불러오는 중…</div></div>
       <p class="news-links" id="newsLinks"></p>
     </div>
@@ -115,7 +114,7 @@
 // ── 상태 ──
 const SCHEDULE_POLL_MS = 300000; // 일정은 거의 안 바뀌어 5분마다
 const SCHEDULE_FAST_POLL_MS = 30000;
-const STOCK_NEWS_POLL_MS = 60000; // 급변은 시세로 계산해 1분마다
+const STOCK_NEWS_POLL_MS = 300000; // 공시는 서버가 5분마다 받는다
 const state = { schedule: null, calMonth: null, footer: {} };
 
 // ── 포맷 ──
@@ -159,7 +158,7 @@ function renderSchedulePage() {
   paintFooter();
 }
 
-// ── 종목 소식: 급변했거나 최근 공시가 있는 관심 종목만 ──
+// ── 종목 소식: 최근 공시가 있는 관심 종목만 ──
 const kstTime = (iso) => new Date(iso).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
 
 async function loadStockNews() {
@@ -178,15 +177,13 @@ function renderStockNews(d) {
   $('newsLinks').innerHTML = '종목별 뉴스·일정 모아보기(Finviz): ' + d.newsLinks.map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.symbol)}</a>`).join(' · ');
   paintFooter();
   if (!d.rows.length) {
-    $('stockNews').innerHTML = `<p class="muted">최근 ${d.filingDays}일 공시도, 오늘 급변한 종목도 없습니다.</p>`;
+    $('stockNews').innerHTML = `<p class="muted">최근 ${d.filingDays}일 공시가 없습니다.</p>`;
     return;
   }
-  const move = (r) => (r.changePct == null ? '–'
-    : `<span class="${r.changePct >= 0 ? 'up' : 'down'}">${signed(r.changePct)}</span> <small class="faint">예상폭 ${r.moveRatio.toFixed(1)}배</small>${r.surge ? '<span class="badge surge">급변</span>' : ''}`);
   const filings = (r) => r.filings.map((f) =>
     `<a class="filing" href="${esc(f.url)}" target="_blank" rel="noopener">${kstTime(f.acceptedAt)} ${esc(f.formLabel)}${f.items.length ? ' · ' + esc(f.items.join(', ')) : ''} ↗</a>`).join('') || '<span class="faint">–</span>';
-  $('stockNews').innerHTML = `<table class="news"><thead><tr><th class="left">종목</th><th class="left">전일 대비</th><th class="left">최근 ${d.filingDays}일 공시(한국 시간)</th><th class="left">뉴스</th></tr></thead><tbody>
-    ${d.rows.map((r) => `<tr><td><b>${esc(r.symbol)}</b></td><td>${move(r)}</td><td>${filings(r)}</td><td><a href="${esc(r.newsUrl)}" target="_blank" rel="noopener">보기 ↗</a></td></tr>`).join('')}</tbody></table>`;
+  $('stockNews').innerHTML = `<table class="news"><thead><tr><th class="left">종목</th><th class="left">최근 ${d.filingDays}일 공시(한국 시간)</th><th class="left">뉴스</th></tr></thead><tbody>
+    ${d.rows.map((r) => `<tr><td><b>${esc(r.symbol)}</b></td><td>${filings(r)}</td><td><a href="${esc(r.newsUrl)}" target="_blank" rel="noopener">보기 ↗</a></td></tr>`).join('')}</tbody></table>`;
 }
 
 /** 월 달력. 한 칸에 그날의 경제지표(노랑)와 실적발표(파랑)를 같이 넣는다. */

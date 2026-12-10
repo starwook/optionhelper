@@ -28,11 +28,7 @@ class StockNewsApiTest {
         val mu = d["rows"].first { it["symbol"].asText() == "MU" }
         assertThat(mu["filings"][0]["form"].asText()).isEqualTo("NT 10-Q")
         assertThat(mu["newsUrl"].asText()).isEqualTo("https://finviz.com/quote.ashx?t=MU")
-        assertThat(d["surgeRatio"].asDouble()).isEqualTo(2.0)
-        // 급변도 공시도 없는 종목은 빠진다
-        assertThat(d["rows"].map { it["symbol"].asText() }).allMatch { sym ->
-            val row = d["rows"].first { it["symbol"].asText() == sym }
-            row["surge"].asBoolean() || row["filings"].size() > 0
-        }
+        // 공시가 없는 종목은 빠진다
+        assertThat(d["rows"]).allMatch { it["filings"].size() > 0 }
     }
 }

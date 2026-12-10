@@ -27,6 +27,8 @@ class SecFilingsTest {
         assertThat(filings.map { it.form }).containsExactly("NT 10-Q", "8-K")
         assertThat(filings[0].formLabel).isEqualTo("분기 보고서 제출 지연")
         assertThat(filings[0].acceptedAt).isEqualTo(Instant.parse("2026-12-04T21:45:13Z"))
+        // 같은 공시를 두 번 읽지 않게 기록하는 키(DB 열 32자 안)
+        assertThat(filings[0].accession).isEqualTo("0001045810-26-000095")
         assertThat(filings[0].url).isEqualTo("https://www.sec.gov/Archives/edgar/data/1045810/000104581026000095/q3fy27nt10-q.htm")
         // 9.01(첨부 서류)은 뺀다
         assertThat(filings[1].items).containsExactly("실적 발표")
