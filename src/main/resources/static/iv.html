@@ -48,7 +48,7 @@
 <main>
   <div class="stats" id="stats"></div>
   <div class="card">
-    <h2>1년 IV 추이 · <a href="https://www.barchart.com/etfs-funds/quotes/SOXL/volatility-charts" target="_blank" rel="noopener">SOXL 실제 IV 차트(Barchart) ↗</a></h2>
+    <h2>1년 IV 추이 · <a id="barchartLink" target="_blank" rel="noopener">실제 IV 차트(Barchart) ↗</a></h2>
     <div class="legend">
       <span><span class="swatch" style="background:var(--accent)"></span>IV<span class="term-help" data-term="iv" tabindex="0">?</span></span>
       <span><span class="swatch" style="background:var(--hv)"></span>최근 20일 실제 변동성(HV20)<span class="term-help" data-term="hv" tabindex="0">?</span></span>
@@ -110,6 +110,8 @@ async function getJson(url) {
 // ── 선택 종목 ──
 async function loadHistory() {
   const symbol = $('symbol').value;
+  $('barchartLink').href = `https://www.barchart.com/stocks/quotes/${encodeURIComponent(symbol)}/volatility-charts`;
+  $('barchartLink').textContent = `${symbol} 실제 IV 차트(Barchart) ↗`;
   document.querySelectorAll('#summary tbody tr').forEach((tr) => tr.classList.toggle('selected', tr.dataset.symbol === symbol));
   const h = await getJson(`/api/iv/history?symbol=${encodeURIComponent(symbol)}`);
   const r = h.range;
