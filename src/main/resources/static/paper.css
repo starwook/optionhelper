@@ -1,11 +1,11 @@
 /* 모의투자 두 화면(drill.html, paper.html)이 같이 쓰는 배치. 색·글꼴·표 기본은 app.css. */
-main { padding: 20px; max-width: 1280px; width: 100%; margin: 0 auto; display: grid; gap: 16px; }
+main { padding: 8px 20px 40px; max-width: 1280px; width: 100%; margin: 0 auto; display: grid; gap: 8px; }
 @media (max-width: 700px) { main { padding: 12px; } }
 
 .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 20px; border-bottom: 1px solid var(--line); }
 /* 탭 바로 아래 줄: 그 화면 안의 상태(종목 선택, 장 상태, 게임 날짜) */
 .subbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; max-width: 1280px; width: 100%; margin: 0 auto; padding: 14px 20px 0; }
-.subbar select { background: var(--raised); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; font-size: 16px; font-weight: 700; }
+.subbar select { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; font-size: 16px; font-weight: 700; }
 .grow { flex: 1; }
 /* 모의투자 안의 하위 탭: 실시간 | 빨리감기 (대시보드의 오늘 판단·전략·옵션 체인 탭 줄과 같은 밑줄 모양) */
 .subtabs { display: flex; gap: 2px; padding: 0 20px; border-bottom: 1px solid var(--line); overflow-x: auto; }
@@ -19,8 +19,9 @@ main { padding: 20px; max-width: 1280px; width: 100%; margin: 0 auto; display: g
 .tab { display: grid; gap: 16px; }
 .tab[hidden] { display: none; }
 
-.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; min-width: 0; }
-.panel h2 { margin: 0 0 12px; font-size: 15px; font-weight: 700; color: var(--muted); }
+/* 구역: 상자 없이 위쪽 선과 여백으로만 나눈다 */
+.panel { border-top: 1px solid var(--line); padding: 20px 0 12px; min-width: 0; }
+.panel h2 { margin: 0 0 14px; font-size: 18px; font-weight: 800; color: var(--text); }
 .grid2 { display: grid; grid-template-columns: minmax(0, 3fr) minmax(300px, 2fr); gap: 16px; align-items: start; }
 @media (max-width: 900px) { .grid2 { grid-template-columns: 1fr; } }
 
@@ -30,16 +31,17 @@ main { padding: 20px; max-width: 1280px; width: 100%; margin: 0 auto; display: g
 .stat .v { font-size: 22px; font-weight: 800; }
 
 /* 버튼 */
-button.primary { background: var(--text); color: var(--bg); border: 0; border-radius: 8px; padding: 9px 16px; font-weight: 700; cursor: pointer; }
+button.primary { background: var(--text); color: var(--bg); border: 0; border-radius: 6px; padding: 9px 16px; font-weight: 700; cursor: pointer; }
 button.primary:disabled { opacity: .4; cursor: not-allowed; }
-button.ghost { background: var(--raised); border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+button.ghost { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 8px 14px; cursor: pointer; }
 button.link { background: none; border: 0; color: var(--call); cursor: pointer; padding: 0; }
 button.link:disabled { color: var(--faint); cursor: default; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
 /* 전망 알약, 만기 알약 */
 .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-.pills button { background: var(--raised); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; cursor: pointer; color: var(--muted); }
+.pills { gap: 6px; }
+.pills button { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 5px 12px; cursor: pointer; color: var(--muted); }
 .pills button[aria-pressed="true"] { background: var(--text); border-color: var(--text); color: var(--bg); font-weight: 700; }
 
 /* 전략 카드 */
@@ -51,7 +53,7 @@ button.link:disabled { color: var(--faint); cursor: default; }
 .terms div { display: flex; justify-content: space-between; gap: 12px; }
 .terms dt { color: var(--muted); }
 .terms dd { margin: 0; font-weight: 700; text-align: right; }
-.note { margin: 8px 0; padding: 8px 10px; border-radius: 8px; background: var(--raised); font-size: 14px; }
+.note { margin: 8px 0; padding: 8px 10px; border-radius: 6px; background: var(--raised); font-size: 14px; }
 .note.warn { background: var(--event-bg); color: var(--event); }
 
 /* 주문표 */
@@ -67,17 +69,17 @@ button.link:disabled { color: var(--faint); cursor: default; }
 .chain td.c-itm { background: var(--call-bg); }
 .chain td.p-itm { background: var(--put-bg); }
 .chain tr.atm td { border-top: 2px solid var(--text); border-bottom: 2px solid var(--text); }
-button.quote { background: var(--raised); border: 1px solid var(--line); border-radius: 6px; padding: 3px 10px; cursor: pointer; font-weight: 700; }
+button.quote { background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 3px 10px; cursor: pointer; font-weight: 700; }
 button.quote:hover { border-color: var(--text); }
 
 /* 주문표는 호가창 옆에 붙어 있게 */
 .sticky { position: sticky; top: 12px; }
-dialog.box { background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px; max-width: 420px; }
-dialog.box::backdrop { background: rgba(0, 0, 0, .55); }
+dialog.box { background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 20px 22px; max-width: 420px; }
+dialog.box::backdrop { background: rgba(0, 0, 0, .35); }
 dialog.box p { margin: 0 0 16px; line-height: 1.6; }
 dialog.box .actions { justify-content: flex-end; }
-.chip { justify-self: start; font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--raised); color: var(--muted); }
-details summary { cursor: pointer; font-weight: 700; color: var(--muted); }
+.chip { justify-self: start; font-size: 12px; padding: 2px 8px; border-radius: 4px; background: var(--raised); color: var(--muted); }
+details summary { cursor: pointer; font-weight: 700; color: var(--text); }
 details[open] summary { margin-bottom: 12px; }
 
 .chart svg text { font-size: 12px; fill: var(--muted); }
@@ -87,7 +89,7 @@ details[open] summary { margin-bottom: 12px; }
 
 /* 판단 기준: 숫자 타일 */
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
-.tile { background: var(--raised); border-radius: 10px; padding: 12px 14px; }
+.tile { background: var(--raised); border-radius: 6px; padding: 12px 14px; }
 .tile .k { font-size: 13px; color: var(--muted); }
 .tile .v { font-size: 22px; font-weight: 800; margin: 2px 0; }
 .tile .s { font-size: 13px; color: var(--muted); }
@@ -98,12 +100,12 @@ details[open] summary { margin-bottom: 12px; }
 /* 일정 타임라인: D-day | 날짜 | 이름 | 시각(한국). 고른 만기 안은 노랑, 만기에서 구분선 */
 .ev-sum { margin: 0 0 8px; font-size: 14px; }
 .timeline { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
-.ev { display: grid; grid-template-columns: 52px 76px 1fr auto; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 8px; color: var(--muted); font-size: 14px; }
+.ev { display: grid; grid-template-columns: 52px 76px 1fr auto; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 4px; color: var(--muted); font-size: 14px; }
 .ev.in { background: var(--event-bg); color: var(--text); }
 .ev-day { font-weight: 800; font-size: 13px; }
 .ev.in .ev-day { color: var(--event); }
 .ev-name { font-weight: 600; }
 .ev-when { font-size: 13px; color: var(--faint); }
-.ev-tag { font-size: 11px; padding: 1px 6px; margin-right: 6px; border-radius: 999px; background: var(--call-bg); color: var(--call); }
+.ev-tag { font-size: 11px; padding: 1px 6px; margin-right: 6px; border-radius: 4px; background: var(--call-bg); color: var(--call); }
 .ev-divider { display: flex; align-items: center; gap: 8px; margin: 6px 0; font-size: 12px; color: var(--faint); }
 .ev-divider::before, .ev-divider::after { content: ""; flex: 1; border-top: 1px dashed var(--line); }
