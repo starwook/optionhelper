@@ -3,13 +3,39 @@
 @import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
 
 :root {
-  --bg: #10151f;
-  --surface: #171d29;
-  --raised: #222a39;
-  --line: #2b3445;
-  --text: #eef1f6;
-  --muted: #a6afc0;
-  --faint: #737e92;
+  /* 기본은 흰 화면. 회색은 글자·선에만 쓰고, 면은 거의 흰색으로 둔다 */
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --raised: #f3f4f6;
+  --line: #e5e7eb;
+  --text: #17191c;
+  --muted: #5c6370;
+  --faint: #8a909b;
+  --up: #0c9a5f;
+  --down: #d93a43;
+  --call: #1f6fd1;
+  --call-bg: rgba(31, 111, 209, .07);
+  --put: #7044d0;
+  --put-bg: rgba(112, 68, 208, .07);
+  --event: #9a6500;
+  --event-bg: #fdf6e3;
+  --focus: #1f6fd1;
+  /* iv.html·review.html의 예전 이름 */
+  --card: var(--surface);
+  --accent: var(--call);
+  --hv: var(--event);
+  color-scheme: light;
+}
+
+/* 다크 모드(theme.js가 <html data-theme="dark">로 켠다). 색의 의미는 라이트와 같다 */
+:root[data-theme="dark"] {
+  --bg: #12161d;
+  --surface: #12161d;
+  --raised: #1f2530;
+  --line: #2a313d;
+  --text: #eceff4;
+  --muted: #a3acbb;
+  --faint: #737d8f;
   --up: #3ecf8e;
   --down: #f2646b;
   --call: #5aaeff;
@@ -19,32 +45,7 @@
   --event: #f5c451;
   --event-bg: rgba(245, 196, 81, .12);
   --focus: #9ec9ff;
-  /* iv.html·review.html의 예전 이름 */
-  --card: var(--surface);
-  --accent: var(--call);
-  --hv: var(--event);
   color-scheme: dark;
-}
-
-/* 라이트 모드(theme.js가 <html data-theme="light">로 켠다). 색의 의미는 다크와 같다 */
-:root[data-theme="light"] {
-  --bg: #f4f6fa;
-  --surface: #ffffff;
-  --raised: #eaeef4;
-  --line: #dce1e9;
-  --text: #151b26;
-  --muted: #566073;
-  --faint: #868fa0;
-  --up: #0f9d63;
-  --down: #dc3c45;
-  --call: #1f74d8;
-  --call-bg: rgba(31, 116, 216, .08);
-  --put: #7445d6;
-  --put-bg: rgba(116, 69, 214, .08);
-  --event: #a86f00;
-  --event-bg: rgba(245, 180, 40, .16);
-  --focus: #1f74d8;
-  color-scheme: light;
 }
 
 * { box-sizing: border-box; }
@@ -91,13 +92,14 @@ footer { padding: 12px 20px 16px; font-size: 13px; color: var(--faint); border-t
 .term-help:hover, .term-help:focus-visible { color: var(--text); border-color: var(--text); }
 .term-tip {
   position: fixed; z-index: 100; max-width: min(300px, calc(100vw - 16px)); padding: 10px 12px;
-  background: var(--raised); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 6px 20px rgba(0, 0, 0, .4);
+  background: var(--raised); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 4px 14px rgba(0, 0, 0, .12);
   color: var(--text); font-size: 14px; font-weight: 400; line-height: 1.5; text-align: left; white-space: normal;
   pointer-events: none;
 }
 
 /* 모든 페이지 맨 위: 옵션 값이 근사값이라는 고정 안내 */
-.approx-banner { background: var(--event-bg); color: var(--event); font-size: 13px; padding: 6px 16px; text-align: center; }
+.approx-banner { background: var(--event-bg); color: var(--muted); font-size: 13px; padding: 6px 16px; text-align: center; border-bottom: 1px solid var(--line); }
+.approx-banner strong { color: var(--text); }
 
 /* 주가·봉 차트 부품(quotechart.js): 대시보드와 실시간 모의투자가 같이 쓴다 */
 .quote { max-width: 1280px; width: 100%; margin: 0 auto; padding: 16px 20px 4px; }
@@ -108,8 +110,8 @@ footer { padding: 12px 20px 16px; font-size: 13px; color: var(--faint); border-t
 .quote-ext { font-size: 15px; font-weight: 400; color: var(--muted); }
 .ranges { display: flex; gap: 4px; }
 .ranges { flex-wrap: wrap; }
-.ranges button { background: none; border: 1px solid transparent; border-radius: 8px; padding: 3px 10px; color: var(--muted); cursor: pointer; font-size: 14px; }
-.ranges button[aria-pressed="true"] { border-color: var(--line); background: var(--raised); color: var(--text); font-weight: 700; }
+.ranges button { background: none; border: 0; border-radius: 6px; padding: 3px 10px; color: var(--muted); cursor: pointer; font-size: 14px; }
+.ranges button[aria-pressed="true"] { background: var(--raised); color: var(--text); font-weight: 700; }
 .ranges .sep { width: 1px; margin: 4px 6px; background: var(--line); }
 /* 봉 차트: 그림은 Lightweight Charts가 .quote-canvas 안에 그린다. 범례(시·고·저·종)와 안내 문구는 그 위에 겹친다 */
 .quote-ind { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 6px; font-size: 13px; color: var(--muted); }
@@ -126,17 +128,16 @@ footer { padding: 12px 20px 16px; font-size: 13px; color: var(--faint); border-t
 .quote-note { margin: 0; font-size: 12px; color: var(--faint); }
 
 
-/* 모든 화면 공통 상단 메뉴: 대시보드 | 일정 | 모의투자 (지금 화면은 aria-current) */
-.mainnav { display: flex; gap: 4px; }
-.mainnav a { border: 1px solid transparent; border-radius: 8px; padding: 5px 14px; color: var(--muted); font-size: 15px; }
-.mainnav a[aria-current="page"] { border-color: var(--line); background: var(--raised); color: var(--text); font-weight: 700; }
+/* 모든 화면 공통 상단 메뉴: 모의투자 | 시장 (지금 화면은 aria-current, 굵은 검은 글씨만으로 표시) */
+.mainnav { display: flex; gap: 20px; }
+.mainnav a { padding: 4px 0; color: var(--faint); font-size: 17px; font-weight: 600; }
+.mainnav a[aria-current="page"] { color: var(--text); font-weight: 800; }
 .mainnav a:hover { text-decoration: none; color: var(--text); }
 
 /* 다크/라이트 전환 버튼(theme.js가 모든 페이지 오른쪽 아래에 붙인다) */
 .theme-toggle {
   position: fixed; right: 16px; bottom: 16px; z-index: 90;
-  padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px;
-  background: var(--raised); color: var(--muted); font-size: 13px; cursor: pointer;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, .15);
+  padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px;
+  background: var(--bg); color: var(--faint); font-size: 12px; cursor: pointer;
 }
 .theme-toggle:hover { color: var(--text); }
